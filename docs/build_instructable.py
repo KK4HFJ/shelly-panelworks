@@ -34,7 +34,7 @@ SUPPLIES = f"""
 """
 
 STEPS = [
-    ("How It Works", ["how-it-connects.png"], """
+    ("How It Works", ["how-it-connects.png", "plug-status-reply.png"], """
 <p>Every Shelly Gen2 or newer device has a small web server built in, with an RPC API. The panel asks the plug one question every two seconds:</p>
 <pre>http://&lt;plug-ip&gt;/rpc/Switch.GetStatus?id=0</pre>
 <p>The plug answers with JSON:</p>
@@ -140,9 +140,25 @@ def after_switch(f, reply):
 """),
 ]
 
+import re
+
+
+def one_line(html):
+    """Instructables turns every newline in a step body into <br>, so a newline between
+    <li> tags shows as an empty bullet. Keep newlines only inside <pre>, as explicit <br>."""
+    parts = re.split(r"(<pre>.*?</pre>)", html.strip(), flags=re.S)
+    out = []
+    for part in parts:
+        if part.startswith("<pre>"):
+            out.append(part.replace("\n", "<br>"))
+        else:
+            out.append(re.sub(r">\s+<", "><", part).replace("\n", " "))
+    return "".join(out)
+
+
 if __name__ == "__main__":
-    data = {"title": TITLE, "intro": INTRO.strip(), "supplies": SUPPLIES.strip(),
-            "steps": [{"title": t, "images": [RAW + i for i in imgs], "html": h.strip()} for t, imgs, h in STEPS],
+    data = {"title": TITLE, "intro": one_line(INTRO), "supplies": one_line(SUPPLIES),
+            "steps": [{"title": t, "images": [RAW + i for i in imgs], "html": one_line(h)} for t, imgs, h in STEPS],
             "cover": RAW + "panel-running.png", "intro_images": [RAW + "panel-running.png"]}
     json.dump(data, open("instructable.json", "w"), indent=1)
     print(len(TITLE), "chars in title;", len(data["steps"]), "steps")
