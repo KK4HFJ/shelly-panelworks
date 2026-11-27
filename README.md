@@ -12,7 +12,7 @@ extra Python libraries.
 
 ![The panel running](images/panel-running.png)
 
-Full step-by-step tutorial: **Instructables** (link coming when published) · Get the plug:
+Full step-by-step tutorial on Instructables: **[Shelly Smart Plug Power Monitor and Remote Switch With PanelWorks](https://www.instructables.com/Shelly-Smart-Plug-Power-Monitor-and-Remote-Switch-/)** · Get the plug:
 [Shelly Plug US Gen4 on Amazon](https://link.amazon/B090PYsF2) (affiliate link)
 
 ## What's here
