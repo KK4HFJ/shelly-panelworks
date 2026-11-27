@@ -1,0 +1,69 @@
+{
+ "title": "Shelly Smart Plug Power Monitor and Remote Switch With PanelWorks (No Cloud)",
+ "intro": "<p>I wanted to watch what my refrigerator and other loads actually draw, and to switch them off from my desk, without a phone app or anybody's cloud. The <a href=\"https://link.amazon/B090PYsF2\">Shelly Plug US Gen4</a> is a $20 UL-listed smart plug that measures watts, volts, amps and energy, and it answers plain HTTP requests on your own network. That makes it a perfect match for <a href=\"https://github.com/KK4HFJ/panelworks\">PanelWorks</a>, my free Visual Basic-style panel builder for Python.</p>\n<p>This panel shows:</p>\n<ul>\n<li>Live power on a big LED-style readout, with voltage and current gauges</li>\n<li>Energy used (kWh), line frequency and the plug's internal temperature</li>\n<li>A 10-minute power chart, so you can see a compressor start, run and stop</li>\n<li>Turn ON / Turn OFF buttons, with a lamp that shows what the plug <b>reports</b>, not just what you clicked</li>\n<li>An overload cut-off you set yourself, below the plug's 1800 W limit</li>\n<li>A minute-by-minute log in a SQLite database, exported to CSV with one click</li>\n</ul>\n<p>No soldering, no microcontroller, no MQTT broker. The whole project, plus a pretend Shelly so you can try it before your plug arrives, is on GitHub: <a href=\"https://github.com/KK4HFJ/shelly-panelworks\">https://github.com/KK4HFJ/shelly-panelworks</a></p>",
+ "supplies": "<ul>\n<li><a href=\"https://link.amazon/B090PYsF2\">Shelly Plug US Gen4</a> (15 A / 1800 W, Wi-Fi, power metering). Other Shelly Gen2+ plugs with metering work too, such as the Plus Plug US and Plus Plug S.</li>\n<li>A Windows, macOS or Linux PC, or a Raspberry Pi 4/5 with a desktop, on the same network as the plug</li>\n<li>Python 3.10 or newer, with Tkinter (the python.org installer includes it)</li>\n<li><a href=\"https://github.com/KK4HFJ/panelworks\">PanelWorks</a>, free and MIT-licensed (pip install panelworks)</li>\n<li>The project files: <a href=\"https://github.com/KK4HFJ/shelly-panelworks\">https://github.com/KK4HFJ/shelly-panelworks</a></li>\n<li>Something to plug in and watch. A refrigerator, freezer, sump pump, space heater or battery charger all make interesting charts.</li>\n</ul>",
+ "steps": [
+  {
+   "title": "How It Works",
+   "images": [
+    "https://raw.githubusercontent.com/KK4HFJ/shelly-panelworks/main/images/how-it-connects.png"
+   ],
+   "html": "<p>Every Shelly Gen2 or newer device has a small web server built in, with an RPC API. The panel asks the plug one question every two seconds:</p>\n<pre>http://&lt;plug-ip&gt;/rpc/Switch.GetStatus?id=0</pre>\n<p>The plug answers with JSON:</p>\n<pre>{\"id\":0, \"output\":true, \"apower\":118.2, \"voltage\":120.4,\n \"freq\":60.0, \"current\":0.98,\n \"aenergy\":{\"total\":1873.4}, \"temperature\":{\"tC\":33.5}}</pre>\n<p><b>apower</b> is watts, <b>aenergy.total</b> is watt-hours since the plug was installed, and <b>output</b> is whether the relay is on. Switching it is one more URL:</p>\n<pre>http://&lt;plug-ip&gt;/rpc/Switch.Set?id=0&amp;on=false</pre>\n<p>All of this stays on your LAN. The plug never needs to reach the internet, and neither does the panel.</p>"
+  },
+  {
+   "title": "Set Up the Plug and Find Its IP Address",
+   "images": [],
+   "html": "<ol>\n<li>Plug the Shelly into the wall. Its LED blinks while it waits to be set up.</li>\n<li>Join it to your <b>2.4 GHz</b> Wi-Fi. Either use the Shelly Smart Control app, or connect your phone to the plug's own Wi-Fi network (named ShellyPlugUSG4-xxxxxxxx), browse to <b>http://192.168.33.1</b>, and enter your Wi-Fi name and password under Settings \u2192 Wi-Fi.</li>\n<li>Find the address your router gave it: look in the router's DHCP client list, or in the app under the device's settings. Then set a <b>DHCP reservation</b> for it in the router, so the address never changes.</li>\n<li>Test it from a browser on your PC:<br><b>http://192.168.1.50/rpc/Switch.GetStatus?id=0</b> (use your plug's address)<br>You should see the JSON from the previous step. If you do, the panel will work.</li>\n</ol>\n<p><b>Leave authentication off</b> on the plug, or the RPC calls need digest login, which this panel doesn't do. If that worries you, put your IoT devices on their own VLAN or guest network.</p>"
+  },
+  {
+   "title": "Install PanelWorks",
+   "images": [],
+   "html": "<p>PanelWorks needs Python 3.10 or newer with Tkinter. On Windows, install Python from python.org and tick <b>Add python.exe to PATH</b>. On Raspberry Pi OS or Ubuntu, run <b>sudo apt install python3 python3-venv python3-tk git</b>.</p>\n<p>Then make a private Python environment and install PanelWorks into it. On Windows:</p>\n<pre>mkdir C:\\dev\ncd C:\\dev\npython -m venv pw\npw\\Scripts\\python -m pip install \"panelworks[all]\"</pre>\n<p>On Linux, macOS or a Pi:</p>\n<pre>mkdir -p ~/dev &amp;&amp; cd ~/dev\npython3 -m venv pw\npw/bin/python -m pip install \"panelworks[all]\"</pre>\n<p>The full installation chapter, with screenshots, is in the PanelWorks manual: <a href=\"https://github.com/KK4HFJ/panelworks\">https://github.com/KK4HFJ/panelworks</a></p>"
+  },
+  {
+   "title": "Download the Project and Try It Without the Plug",
+   "images": [
+    "https://raw.githubusercontent.com/KK4HFJ/shelly-panelworks/main/images/panel-running.png"
+   ],
+   "html": "<p>Get the project from GitHub, with git or the green <b>Code \u2192 Download ZIP</b> button:</p>\n<pre>cd C:\\dev\ngit clone https://github.com/KK4HFJ/shelly-panelworks.git\ncd shelly-panelworks</pre>\n<p>No plug yet? The project includes <b>shelly_sim.py</b>, a pretend Shelly Plug that answers the same RPC calls. Its \"load\" is a refrigerator, with a start-up surge and a compressor that cycles on and off. Start it in one Command Prompt:</p>\n<pre>python shelly_sim.py</pre>\n<p>and the panel in another:</p>\n<pre>..\\pw\\Scripts\\python -m panelworks ShellyPlug.json --mcp none</pre>\n<p>(On Linux and macOS: <b>../pw/bin/python -m panelworks ShellyPlug.json --mcp none</b>.) The lamp at the top turns green, the readout shows the watts, and the chart starts to draw. Click <b>Turn OFF</b> and watch the power drop to zero and the outlet lamp go grey.</p>"
+  },
+  {
+   "title": "Point It at Your Real Plug",
+   "images": [
+    "https://raw.githubusercontent.com/KK4HFJ/shelly-panelworks/main/images/panel-off.png"
+   ],
+   "html": "<p>The panel finds the plug through one environment variable, <b>SHELLY_HOST</b>. Set it once to your plug's address.</p>\n<p>Windows (then close the Command Prompt and open a new one, because setx only affects new windows):</p>\n<pre>setx SHELLY_HOST 192.168.1.50</pre>\n<p>Linux, macOS or Pi (add it to ~/.bashrc to keep it):</p>\n<pre>export SHELLY_HOST=192.168.1.50</pre>\n<p>Run the panel again, without the simulator. The title changes to your plug's name and model, read from <b>Shelly.GetDeviceInfo</b>, and the log lists its firmware version.</p>\n<p>If the link lamp goes red, the message beside it says why: usually a wrong address, or the PC and plug on different networks. Open the status URL from the previous step in a browser to check.</p>"
+  },
+  {
+   "title": "The No-Code Part: WebRequest, Poll and Fill",
+   "images": [
+    "https://raw.githubusercontent.com/KK4HFJ/shelly-panelworks/main/images/designer-webrequest.png",
+    "https://raw.githubusercontent.com/KK4HFJ/shelly-panelworks/main/images/designer-fill.png"
+   ],
+   "html": "<p>Open the panel in the designer to see how it's built:</p>\n<pre>..\\pw\\Scripts\\python -m panelworks.designer ShellyPlug.json</pre>\n<p>Under the form, in the tray, is a <b>WebRequest</b> control named <b>webPlug</b>. It's PanelWorks' version of VB's Inet control: it reads a web API on a timer. Click it and look at its properties:</p>\n<ul>\n<li><b>URL</b>: http://${SHELLY_HOST:-127.0.0.1:8099}/rpc/Switch.GetStatus?id=0. ${...} fills in the environment variable, with the simulator's address as the default.</li>\n<li><b>PollInterval</b>: 2000 ms</li>\n<li><b>Poll</b>: one line per value, a name and a path into the JSON: watts = apower, volts = voltage, wh = aenergy.total, relay = output, and so on.</li>\n<li><b>Fill</b>: where values go, with no code: watts -&gt; segWatts.Value, volts -&gt; gauVolts.Value, amps -&gt; gauAmps.Value, watts -&gt; chtPower.Value</li>\n</ul>\n<p>Those four Fill lines drive the LED readout, both gauges and the chart. If all you want is a power meter, you're done: draw a form, add a WebRequest, type the Poll and Fill lines, and press Start.</p>"
+  },
+  {
+   "title": "The Code: Switching the Plug",
+   "images": [
+    "https://raw.githubusercontent.com/KK4HFJ/shelly-panelworks/main/images/code-window.png"
+   ],
+   "html": "<p>Press F7 for the Code window. Event procedures are Python functions named Object_Event, each receiving the form as <b>f</b>, just like VB's Me. A few highlights from <b>ShellyPlug.py</b>:</p>\n<p><b>Every reading</b> fires webPlug_DataArrival with a dictionary of the Poll values. It sets the relay lamp and the energy label, checks the overload limit, and logs one row a minute.</p>\n<p><b>Switching</b> calls the plug on a background thread, so a missing plug can never freeze the window. f.post() hands the result back to the window's thread:</p>\n<pre>def rpc(f, method, done=None):\n    def work():\n        try:\n            reply = f.webPlug.Fetch(BASE + method)\n            if done:\n                f.post(done, f, reply)\n        except RuntimeError as e:\n            f.post(log, f, f\"failed: {e}\")\n    threading.Thread(target=work, daemon=True).start()\n\ndef switch(f, on, why):\n    log(f, f\"{'ON' if on else 'OFF'} sent ({why})\")\n    rpc(f, f\"Switch.Set?id=0&amp;on={'true' if on else 'false'}\", after_switch)\n\ndef after_switch(f, reply):\n    f.webPlug.PollNow()     # ask again, so the lamp shows what IS</pre>\n<p>Notice the lamp is never set by the button. Switch.Set only replies with what the relay <i>was</i>, so the code asks for a fresh status and the lamp follows the plug's own report. On a panel that controls real equipment, show what really happened, not what you hoped happened.</p>"
+  },
+  {
+   "title": "Overload Cut-off and Logging",
+   "images": [
+    "https://raw.githubusercontent.com/KK4HFJ/shelly-panelworks/main/images/panel-overload.png"
+   ],
+   "html": "<p>The Shelly has its own 1800 W / 15 A protection, which always applies. The panel adds a <b>lower limit you choose</b>: tick \"Turn the outlet off above\" and enter watts. If a reading goes over it, the panel switches the plug off and says why. A latch makes sure it fires once, not on every reading while the message box is open.</p>\n<p>In the screenshot I set the limit to 250 W to show it working: the simulated compressor's start-up surge hit 494 W and tripped it. For a real fridge, set the limit well above the start-up surge, or you'll trip it every cycle. The chart shows you how big that surge is.</p>\n<p>Once a minute, a row goes into <b>ShellyPlug.db</b>, a SQLite file beside the form: time, watts, volts, amps, kWh and relay state. <b>Export log to CSV</b> writes it out for Excel or LibreOffice Calc.</p>\n<p><b>Be careful what you switch.</b> The cut-off only works while the panel is running. Don't use it for medical equipment, sump pumps that must not stop, or anything where an unexpected OFF is dangerous.</p>"
+  },
+  {
+   "title": "Going Further",
+   "images": [],
+   "html": "<ul>\n<li><b>On your phone:</b> python -m panelworks ShellyPlug.json --web --pin 4321 serves the same panel to any phone on your Wi-Fi, PIN-protected. Add Tailscale to check it from anywhere.</li>\n<li><b>With Claude:</b> run the panel without --mcp none and it's also an MCP server. Claude can read the watts and press the buttons (\"what's the fridge drawing, and turn it off if it's over 300 W\").</li>\n<li><b>More plugs:</b> copy the WebRequest control, give it another URL, and you have a multi-outlet energy dashboard.</li>\n<li><b>MQTT instead:</b> Shelly Gen4 plugs can also publish to an MQTT broker. PanelWorks can subscribe to those topics with no code (manual chapter 8), which suits a whole-house setup with Node-RED or Home Assistant.</li>\n<li><b>Make it a program:</b> File \u2192 Make EXE packages the panel as one file that runs without Python installed.</li>\n</ul>\n<p>All the code, the simulator and these screenshots are MIT-licensed on GitHub: <a href=\"https://github.com/KK4HFJ/shelly-panelworks\">https://github.com/KK4HFJ/shelly-panelworks</a>. Questions and improvements are welcome in the comments, or as issues on GitHub.</p>\n<p>73, Steve KK4HFJ</p>"
+  }
+ ],
+ "cover": "https://raw.githubusercontent.com/KK4HFJ/shelly-panelworks/main/images/panel-running.png",
+ "intro_images": [
+  "https://raw.githubusercontent.com/KK4HFJ/shelly-panelworks/main/images/panel-running.png"
+ ]
+}
