@@ -20,6 +20,7 @@ INTRO = f"""
 <li>A minute-by-minute log in a SQLite database, exported to CSV with one click</li>
 </ul>
 <p>No soldering, no microcontroller, no MQTT broker. The whole project, plus a pretend Shelly so you can try it before your plug arrives, is on GitHub: <a href="{REPO}">{REPO}</a></p>
+<p>As an Amazon Associate I earn from qualifying purchases.</p>
 """
 
 SUPPLIES = f"""
