@@ -1,0 +1,242 @@
+{
+ "name": "ShellyPlug",
+ "caption": "Shelly Plug - PanelWorks",
+ "width": 700,
+ "height": 540,
+ "code": "ShellyPlug.py",
+ "objects": {
+  "lblTitle": {
+   "type": "Label",
+   "Caption": "Shelly Plug US Gen4",
+   "FontSize": 15,
+   "FontBold": true,
+   "Left": 15,
+   "Top": 10,
+   "Width": 330,
+   "Height": 28
+  },
+  "shpLink": {
+   "type": "Shape",
+   "FillColor": "gray",
+   "Left": 360,
+   "Top": 15,
+   "Width": 18,
+   "Height": 18
+  },
+  "lblLink": {
+   "type": "Label",
+   "Caption": "Looking for the plug...",
+   "Left": 384,
+   "Top": 14,
+   "Width": 305,
+   "Height": 20
+  },
+  "fraPower": {
+   "type": "Frame",
+   "Caption": "Power now",
+   "Left": 15,
+   "Top": 45,
+   "Width": 250,
+   "Height": 120
+  },
+  "segWatts": {
+   "type": "SegmentDisplay",
+   "Style": "LED",
+   "Digits": 4,
+   "Decimals": 0,
+   "Value": "0",
+   "Left": 28,
+   "Top": 68,
+   "Width": 180,
+   "Height": 70
+  },
+  "lblWattsU": {
+   "type": "Label",
+   "Caption": "W",
+   "FontSize": 20,
+   "FontBold": true,
+   "Left": 214,
+   "Top": 88,
+   "Width": 40,
+   "Height": 34
+  },
+  "lblEnergy": {
+   "type": "Label",
+   "Caption": "Energy --",
+   "Left": 28,
+   "Top": 140,
+   "Width": 230,
+   "Height": 20
+  },
+  "gauVolts": {
+   "type": "Gauge",
+   "Title": "Voltage",
+   "Units": "V",
+   "Min": 100,
+   "Max": 140,
+   "Decimals": 1,
+   "Zones": [
+    "100 108 red",
+    "108 114 gold",
+    "126 132 gold",
+    "132 140 red"
+   ],
+   "Left": 280,
+   "Top": 45,
+   "Width": 200,
+   "Height": 190
+  },
+  "gauAmps": {
+   "type": "Gauge",
+   "Title": "Current",
+   "Units": "A",
+   "Min": 0,
+   "Max": 15,
+   "Decimals": 2,
+   "Zones": [
+    "12 13.5 gold",
+    "13.5 15 red"
+   ],
+   "Left": 490,
+   "Top": 45,
+   "Width": 200,
+   "Height": 190
+  },
+  "fraRelay": {
+   "type": "Frame",
+   "Caption": "Outlet",
+   "Left": 15,
+   "Top": 172,
+   "Width": 250,
+   "Height": 120
+  },
+  "shpRelay": {
+   "type": "Shape",
+   "FillColor": "gray",
+   "Left": 28,
+   "Top": 196,
+   "Width": 26,
+   "Height": 26
+  },
+  "lblRelay": {
+   "type": "Label",
+   "Caption": "--",
+   "FontSize": 12,
+   "FontBold": true,
+   "Left": 62,
+   "Top": 197,
+   "Width": 190,
+   "Height": 24
+  },
+  "cmdOn": {
+   "type": "CommandButton",
+   "Caption": "Turn ON",
+   "Left": 28,
+   "Top": 232,
+   "Width": 105,
+   "Height": 32
+  },
+  "cmdOff": {
+   "type": "CommandButton",
+   "Caption": "Turn OFF",
+   "Left": 143,
+   "Top": 232,
+   "Width": 105,
+   "Height": 32
+  },
+  "lblTemp": {
+   "type": "Label",
+   "Caption": "Plug --",
+   "Left": 28,
+   "Top": 268,
+   "Width": 230,
+   "Height": 20
+  },
+  "fraGuard": {
+   "type": "Frame",
+   "Caption": "Overload cut-off",
+   "Left": 280,
+   "Top": 242,
+   "Width": 410,
+   "Height": 50
+  },
+  "chkGuard": {
+   "type": "CheckBox",
+   "Caption": "Turn the outlet off above",
+   "Value": 1,
+   "Left": 292,
+   "Top": 262,
+   "Width": 190,
+   "Height": 22
+  },
+  "txtLimit": {
+   "type": "TextBox",
+   "Text": "1500",
+   "Left": 486,
+   "Top": 262,
+   "Width": 60,
+   "Height": 22
+  },
+  "lblLimitU": {
+   "type": "Label",
+   "Caption": "watts",
+   "Left": 552,
+   "Top": 263,
+   "Width": 60,
+   "Height": 20
+  },
+  "chtPower": {
+   "type": "Chart",
+   "Title": "Power",
+   "Units": "W",
+   "Window": 600,
+   "Decimals": 1,
+   "Left": 15,
+   "Top": 302,
+   "Width": 395,
+   "Height": 225,
+   "AutoScale": false,
+   "YMin": 0,
+   "YMax": 600
+  },
+  "lstLog": {
+   "type": "ListBox",
+   "Left": 420,
+   "Top": 302,
+   "Width": 270,
+   "Height": 190
+  },
+  "cmdExport": {
+   "type": "CommandButton",
+   "Caption": "Export log to CSV",
+   "Left": 420,
+   "Top": 497,
+   "Width": 270,
+   "Height": 30
+  },
+  "webPlug": {
+   "type": "WebRequest",
+   "URL": "http://${SHELLY_HOST:-127.0.0.1:8099}/rpc/Switch.GetStatus?id=0",
+   "PollInterval": 2000,
+   "Timeout": 3,
+   "Poll": [
+    "watts = apower",
+    "volts = voltage",
+    "amps = current",
+    "hz = freq",
+    "wh = aenergy.total",
+    "relay = output",
+    "tempC = temperature.tC"
+   ],
+   "Fill": [
+    "watts -> segWatts.Value",
+    "volts -> gauVolts.Value",
+    "amps -> gauAmps.Value",
+    "watts -> chtPower.Value"
+   ]
+  },
+  "datLog": {
+   "type": "Data"
+  }
+ }
+}

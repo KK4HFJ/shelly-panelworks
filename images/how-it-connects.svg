@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="520" fill="#ffffff"/>
+  <text x="600" y="48" font-size="30" font-weight="bold" text-anchor="middle" fill="#222">How it connects: all local, no cloud</text>
+
+  <!-- PC -->
+  <rect x="50" y="120" width="300" height="230" rx="14" fill="#eef3fb" stroke="#3b6db3" stroke-width="3"/>
+  <text x="200" y="165" font-size="24" font-weight="bold" text-anchor="middle" fill="#1d3f73">PC or Raspberry Pi</text>
+  <text x="200" y="205" font-size="19" text-anchor="middle" fill="#333">PanelWorks panel</text>
+  <text x="200" y="235" font-size="17" text-anchor="middle" fill="#555">ShellyPlug.json + .py</text>
+  <text x="200" y="275" font-size="17" text-anchor="middle" fill="#555">WebRequest control</text>
+  <text x="200" y="300" font-size="17" text-anchor="middle" fill="#555">polls every 2 s</text>
+
+  <!-- arrows -->
+  <line x1="360" y1="200" x2="790" y2="200" stroke="#3b6db3" stroke-width="4" marker-end="url(#a)"/>
+  <text x="575" y="185" font-size="18" text-anchor="middle" fill="#1d3f73">GET /rpc/Switch.GetStatus?id=0</text>
+  <text x="575" y="228" font-size="18" text-anchor="middle" fill="#1d3f73">GET /rpc/Switch.Set?id=0&amp;on=false</text>
+  <line x1="790" y1="280" x2="360" y2="280" stroke="#2e8b57" stroke-width="4" marker-end="url(#b)"/>
+  <text x="575" y="268" font-size="18" text-anchor="middle" fill="#1f6b41">{"apower":118.2,"voltage":120.4,</text>
+  <text x="575" y="310" font-size="18" text-anchor="middle" fill="#1f6b41">"current":0.98,"output":true, ...}</text>
+  <text x="575" y="360" font-size="17" text-anchor="middle" fill="#666">your home Wi-Fi (2.4 GHz)</text>
+
+  <!-- Shelly -->
+  <rect x="800" y="120" width="160" height="230" rx="24" fill="#f4f4f4" stroke="#444" stroke-width="3"/>
+  <text x="880" y="165" font-size="22" font-weight="bold" text-anchor="middle" fill="#222">Shelly</text>
+  <text x="880" y="192" font-size="17" text-anchor="middle" fill="#444">Plug US Gen4</text>
+  <rect x="852" y="220" width="10" height="34" rx="2" fill="#333"/>
+  <rect x="898" y="220" width="10" height="34" rx="2" fill="#333"/>
+  <circle cx="880" cy="290" r="11" fill="#333"/>
+  <text x="880" y="335" font-size="15" text-anchor="middle" fill="#555">15 A / 1800 W max</text>
+
+  <!-- load -->
+  <line x1="960" y1="235" x2="1020" y2="235" stroke="#444" stroke-width="5"/>
+  <rect x="1020" y="140" width="140" height="190" rx="10" fill="#fff" stroke="#444" stroke-width="3"/>
+  <line x1="1020" y1="205" x2="1160" y2="205" stroke="#444" stroke-width="2"/>
+  <rect x="1032" y="160" width="8" height="30" fill="#444"/>
+  <rect x="1032" y="220" width="8" height="40" fill="#444"/>
+  <text x="1090" y="360" font-size="19" text-anchor="middle" fill="#222">Your load</text>
+  <text x="1090" y="385" font-size="15" text-anchor="middle" fill="#555">(fridge, heater, pump...)</text>
+
+  <!-- wall -->
+  <line x1="880" y1="350" x2="880" y2="420" stroke="#444" stroke-width="5"/>
+  <rect x="845" y="420" width="70" height="60" rx="6" fill="#fff" stroke="#444" stroke-width="3"/>
+  <text x="880" y="505" font-size="16" text-anchor="middle" fill="#555">wall outlet</text>
+
+  <text x="200" y="420" font-size="16" text-anchor="middle" fill="#666">Optional: Claude over MCP,</text>
+  <text x="200" y="443" font-size="16" text-anchor="middle" fill="#666">phone view, CSV log</text>
+
+  <defs>
+    <marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#3b6db3"/></marker>
+    <marker id="b" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#2e8b57"/></marker>
+  </defs>
+</svg>
